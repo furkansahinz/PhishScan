@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PhishFind</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#view">İçeriğe geç</a>
+  <div class="app-shell" id="app-shell">
+    <div class="sidebar-overlay" id="sidebar-overlay" hidden></div>
+    <aside class="sidebar" id="sidebar" aria-label="Ana menü">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </span>
+        <div>
+          <strong>PhishFind</strong>
+          <span class="brand-sub">Oltalama tespit</span>
+        </div>
+      </div>
+      <nav class="nav">
+        <p class="nav-section">Operasyon</p>
+        <button type="button" class="nav-item active" data-page="results" aria-current="page">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+          Sonuçlar
+        </button>
+        <button type="button" class="nav-item" data-page="scans">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Tarama
+        </button>
+        <p class="nav-section">Yapılandırma</p>
+        <button type="button" class="nav-item" data-page="targets">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+          Hedef &amp; Marka
+        </button>
+        <button type="button" class="nav-item" data-page="whitelist">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          Whitelist
+        </button>
+        <button type="button" class="nav-item" data-page="settings">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+          Ayarlar
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-footer-label">Entegrasyonlar</div>
+        <div id="api-key-status" class="status-list"></div>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <button type="button" class="sidebar-toggle" id="btn-nav" aria-label="Menüyü aç" aria-controls="sidebar" aria-expanded="false">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+        </button>
+        <div class="topbar-left">
+          <p class="breadcrumb" id="page-crumb"></p>
+          <h1 id="page-title">Sonuçlar</h1>
+          <p id="page-subtitle" class="muted">Kötü niyet skoruna göre aday domain’ler</p>
+        </div>
+        <div class="topbar-actions">
+          <div id="scan-progress" class="scan-progress hidden">
+            <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+            <span id="progress-label">Tarama…</span>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-scan-now" aria-label="Taramayı şimdi başlat">Şimdi Tara</button>
+        </div>
+      </header>
+
+      <main id="view" class="view" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <aside id="scan-log-panel" class="scan-log-panel hidden" aria-live="polite">
+    <div class="scan-log-header">
+      <div class="scan-log-header-text">
+        <strong id="scan-log-title">Tarama günlüğü</strong>
+        <span id="scan-log-meta" class="muted mono"></span>
+      </div>
+      <div class="scan-log-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-scan-log-toggle" title="Küçült / büyüt">Gizle</button>
+      </div>
+    </div>
+    <div class="scan-log-progress">
+      <div class="progress-track"><div class="progress-fill" id="scan-log-fill"></div></div>
+      <span id="scan-log-stage" class="mono"></span>
+    </div>
+    <div id="scan-log-body" class="scan-log-body"></div>
+  </aside>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <dialog id="app-dialog" class="dialog">
+    <form method="dialog">
+      <h3 id="dialog-title">Onay</h3>
+      <p id="dialog-body" class="muted"></p>
+      <div class="dialog-actions">
+        <button type="submit" class="btn btn-ghost" value="cancel">Vazgeç</button>
+        <button type="submit" class="btn btn-danger" id="dialog-confirm" value="confirm">Onayla</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/ui.js"></script>
+  <script src="/static/js/pages/results.js"></script>
+  <script src="/static/js/pages/detail.js"></script>
+  <script src="/static/js/pages/targets.js"></script>
+  <script src="/static/js/pages/whitelist.js"></script>
+  <script src="/static/js/pages/scans.js"></script>
+  <script src="/static/js/pages/settings.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
