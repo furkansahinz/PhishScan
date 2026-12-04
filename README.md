@@ -1,30 +1,30 @@
 # PhishFind
 
-Hedef markayı taklit edebilecek alan adlarını keşfetmek, zenginleştirmek ve önceliklendirmek için yerel bir dashboard ve CLI. Certificate Transparency kayıtları, benzer alan adı üretimi ve açık tehdit akışlarından gelen adaylar tek yerde incelenir.
+A local dashboard and CLI for discovering, enriching, and prioritizing domains that may impersonate a protected brand. Review candidates from Certificate Transparency logs, lookalike domain generation, and public threat feeds in one place.
 
-![PhishFind sonuçlar ekranı — kurgusal test verileriyle gerçek uygulama ekran görüntüsü](docs/results-real.jpg)
+![PhishFind results dashboard with fictional test data captured from the running application](docs/results-real.jpg)
 
-> Ekran görüntüleri çalışan uygulamadan alınmıştır. Görünen `.test` alan adları ve risk puanları yalnızca dokümantasyon için oluşturulmuş kurgusal verilerdir; gerçek tarama sonucu veya API anahtarı içermez.
+> These screenshots were captured from the running application. The `.test` domains and risk scores shown are fictional documentation data; they do not contain real scan results or API keys.
 
-## Neler yapar?
+## Features
 
-- **Keşif:** crt.sh, dnstwist, OpenPhish, URLhaus ve anahtar tanımlanmışsa urlscan.io arama indeksi.
-- **Zenginleştirme:** DNS, WHOIS/RDAP ve isteğe bağlı VirusTotal ile AbuseIPDB sinyalleri.
-- **Önceliklendirme:** marka ilgisi ve kötü niyet sinyallerini ayrı değerlendirir; sonuçları risk seviyesine göre sıralar.
-- **İnceleme:** filtreler, aday detayı, CSV dışa aktarımı ve whitelist.
-- **İsteğe bağlı analiz:** mevcut urlscan sonuçlarından elde edilen sayfa sinyalleriyle Gemini marka taklidi değerlendirmesi.
+- **Discovery:** crt.sh, dnstwist, OpenPhish, URLhaus, and the urlscan.io search index when an API key is configured.
+- **Enrichment:** DNS, WHOIS/RDAP, and optional VirusTotal and AbuseIPDB signals.
+- **Prioritization:** evaluates brand relevance and malicious activity signals separately, then sorts candidates by risk level.
+- **Review:** filters, candidate details, CSV export, and an allowlist.
+- **Optional analysis:** Gemini assessment of brand impersonation using page signals from existing urlscan results.
 
-Uygulama aday sitelere doğrudan HTTP/HTTPS isteği göndermez. urlscan.io için **yeni tarama gönderimi kapalıdır**; yalnızca mevcut arama sonuçları ve sonuç kimlikleri okunur. Otomatik takedown veya engelleme yapmaz.
+The application does not send direct HTTP/HTTPS requests to candidate sites. **Submitting new scans to urlscan.io is disabled**; it only reads existing search results and result IDs. It does not automatically take down or block sites.
 
-## Gereksinimler
+## Requirements
 
-- Python 3.13 (bu sürümle doğrulandı)
-- İnternet erişimi (harici keşif ve zenginleştirme kaynakları için)
-- Yerel dashboard için boş bir `127.0.0.1:8000` portu
+- Python 3.13 (the version used for validation)
+- Internet access for external discovery and enrichment sources
+- An available `127.0.0.1:8000` port for the local dashboard
 
-## Hızlı kurulum
+## Quick start
 
-Depoyu indirdikten sonra proje klasöründe:
+After downloading the repository, run these commands from the project directory:
 
 ```bash
 cd Phishscan
@@ -35,44 +35,44 @@ cp .env.example .env
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Windows PowerShell için sanal ortamı `py -3.13 -m venv .venv` ile oluşturup `.venv\\Scripts\\Activate.ps1` ile etkinleştirin; ardından aynı `pip` ve `uvicorn` komutlarını çalıştırın. `cp` yerine `Copy-Item .env.example .env` kullanın.
+On Windows PowerShell, create the virtual environment with `py -3.13 -m venv .venv` and activate it with `.venv\Scripts\Activate.ps1`. Then run the same `pip` and `uvicorn` commands. Use `Copy-Item .env.example .env` instead of `cp`.
 
-Dashboard: **[http://127.0.0.1:8000](http://127.0.0.1:8000)** · API belgeleri: **[http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)** · Sağlık kontrolü: `/api/health`
+Dashboard: **[http://127.0.0.1:8000](http://127.0.0.1:8000)** · API docs: **[http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)** · Health check: `/api/health`
 
-İlk açılışta boş SQLite veritabanı `data/phishscan.db` altında oluşturulur. Örnek ekranın boş görünmesi beklenen durumdur.
+On first launch, the application creates an empty SQLite database at `data/phishscan.db`. An empty dashboard is expected until you configure a target and run a scan.
 
-## İlk kullanım
+## First scan
 
-1. **Hedef & Marka** bölümünde korunacak alan adını, en az dört karakterli anahtar kelimeleri ve marka metinlerini kaydedin.
-2. **Tarama** bölümünden keşfi başlatın. Harici kaynaklara erişim ve kota durumuna göre işlem süresi değişir.
-3. **Sonuçlar** ekranında adayları risk, DNS durumu ve kaynağa göre filtreleyin; detayları inceleyin.
-4. Yanlış pozitifleri whitelist'e alın. Gerekirse CSV çıktısını dışa aktarın.
+1. In **Target & Brand**, save the domain you want to protect, keywords of at least four characters, and brand names.
+2. Start discovery from **Scan**. Runtime depends on external source availability and rate limits.
+3. On **Results**, filter candidates by risk, DNS status, and source, then inspect their details.
+4. Add false positives to the allowlist. Export a CSV when needed.
 
-![Hedef ve marka profili — kurgusal test verileriyle gerçek uygulama ekran görüntüsü](docs/target-real.jpg)
+![Target and brand profile with fictional test data captured from the running application](docs/target-real.jpg)
 
-### Aday detayı
+### Candidate details
 
-Bir aday seçildiğinde risk bileşenleri, kaynaklar, DNS durumu ve mevcut kanıt tek ekranda gösterilir. Aşağıdaki görüntüde URLScan ve LLM alanlarının boş olması, örnek kayıtlarda bu servislerin çalıştırılmamış olmasından kaynaklanır.
+Select a candidate to view its risk components, sources, DNS status, and available evidence. The URLScan and LLM fields are empty in the example below because those services were not used for the sample records.
 
-![Aday detayı — kurgusal test verileriyle gerçek uygulama ekran görüntüsü](docs/detail-real.jpg)
+![Candidate details with fictional test data captured from the running application](docs/detail-real.jpg)
 
-## Yapılandırma
+## Configuration
 
-`.env` dosyası isteğe bağlı servis anahtarlarını barındırır. Boş bırakılan entegrasyonlar atlanır; anahtarsız keşif kaynakları kullanılmaya devam eder. Anahtarları dashboarddaki **Ayarlar** ekranından da ekleyebilirsiniz.
+The `.env` file holds optional integration keys. Integrations without keys are skipped; discovery sources that require no keys remain available. You can also add keys in the dashboard under **Settings**.
 
-| Değişken | İşlev |
+| Variable | Purpose |
 | --- | --- |
-| `VIRUSTOTAL_API_KEY` | VirusTotal alan adı sinyalleri |
-| `ABUSEIPDB_API_KEY` | IP itibarı |
-| `URLSCAN_API_KEY` | Mevcut urlscan.io sonuçlarını arama ve okuma |
-| `GEMINI_API_KEY` | İsteğe bağlı marka analizi; sağlayıcı kotası veya ücretlendirmesi geçerli olabilir |
-| `GEMINI_MODEL` | Kullanılacak model adı |
-| `ALERT_WEBHOOK_URL` | Risk uyarılarının gönderileceği webhook |
-| `ALERT_MIN_LEVEL` | Uyarı eşiği: `critical`, `high` veya `medium` |
+| `VIRUSTOTAL_API_KEY` | VirusTotal domain signals |
+| `ABUSEIPDB_API_KEY` | IP reputation |
+| `URLSCAN_API_KEY` | Search and read existing urlscan.io results |
+| `GEMINI_API_KEY` | Optional brand analysis; provider quotas or charges may apply |
+| `GEMINI_MODEL` | Model name to use |
+| `ALERT_WEBHOOK_URL` | Webhook for risk alerts |
+| `ALERT_MIN_LEVEL` | Alert threshold: `critical`, `high`, or `medium` |
 
-**Gizlilik:** `.env`, veritabanı, ekran görüntüleri, loglar ve sanal ortamlar Git tarafından yok sayılır. Gerçek anahtarları README'ye, issue'lara veya ekran görüntülerine koymayın. Dashboardda kullanıcı kimlik doğrulaması yoktur; sunucuyu yerel adresle çalıştırın.
+**Privacy:** `.env`, the database, runtime screenshots, logs, and virtual environments are ignored by Git. Do not put real keys in the README, issues, or screenshots. The dashboard has no user authentication; run the server on the local address shown above.
 
-## Komut satırından tarama
+## CLI scans
 
 ```bash
 python scan.py
@@ -80,23 +80,23 @@ python scan.py --target-id 1
 python scan.py --trigger cron
 ```
 
-Dashboarddaki tarama sıklığı alanı bilgi amaçlıdır. Düzenli tarama için işletim sisteminin görev zamanlayıcısını kullanın. Örnek Linux cron girdisi:
+The scan frequency field in the dashboard is informational. Use your operating system's scheduler for recurring scans. Example Linux cron entry:
 
 ```cron
 0 9,21 * * * cd /path/to/Phishscan && /path/to/Phishscan/.venv/bin/python scan.py --trigger cron >> /path/to/Phishscan/data/scan.log 2>&1
 ```
 
-## Proje yapısı
+## Project structure
 
-| Yol | Görev |
+| Path | Purpose |
 | --- | --- |
-| `app/static/` | Dashboard arayüzü |
-| `app/api/` | FastAPI uç noktaları |
-| `app/services/discovery/` | Aday keşfi |
-| `app/services/enrichment/` | DNS, WHOIS/RDAP ve itibar sinyalleri |
-| `app/services/pipeline.py` | Ortak tarama akışı |
-| `app/services/risk_scorer.py` | Risk skoru |
-| `scan.py` | CLI giriş noktası |
-| `data/` | Yerel çalışma verisi; Git'e eklenmez |
+| `app/static/` | Dashboard interface |
+| `app/api/` | FastAPI endpoints |
+| `app/services/discovery/` | Candidate discovery |
+| `app/services/enrichment/` | DNS, WHOIS/RDAP, and reputation signals |
+| `app/services/pipeline.py` | Shared scan workflow |
+| `app/services/risk_scorer.py` | Risk scoring |
+| `scan.py` | CLI entry point |
+| `data/` | Local runtime data; excluded from Git |
 
-Testler: `python -m unittest discover -s tests -q`.
+Run tests with `python -m unittest discover -s tests -q`.
